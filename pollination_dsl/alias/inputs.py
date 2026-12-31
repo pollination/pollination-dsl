@@ -131,7 +131,7 @@ class StringInputAlias(GenericInputAlias):
         return v
 
 
-class LinkedInputAlias(StringInputAlias):
+class LinkedInputAlias(GenericInputAlias):
     """ A linked input alias.
 
     Args:
@@ -149,7 +149,7 @@ class LinkedInputAlias(StringInputAlias):
     ...
 
 
-class IntegerInputAlias(StringInputAlias):
+class IntegerInputAlias(GenericInputAlias):
     """ A integer input alias.
 
     Args:
@@ -167,7 +167,7 @@ class IntegerInputAlias(StringInputAlias):
     default: Optional[int] = None
 
 
-class NumberInputAlias(StringInputAlias):
+class NumberInputAlias(GenericInputAlias):
     """ A number input alias.
 
     Args:
@@ -185,7 +185,7 @@ class NumberInputAlias(StringInputAlias):
     default: Optional[float] = None
 
 
-class BooleanInputAlias(StringInputAlias):
+class BooleanInputAlias(GenericInputAlias):
     """ A boolean input alias.
 
     Args:
@@ -203,7 +203,7 @@ class BooleanInputAlias(StringInputAlias):
     default: Optional[bool] = None
 
 
-class DictInputAlias(StringInputAlias):
+class DictInputAlias(GenericInputAlias):
     """ A dictionary input alias.
 
     Args:
@@ -221,7 +221,7 @@ class DictInputAlias(StringInputAlias):
     default: Optional[Dict] = None
 
 
-class ListInputAlias(StringInputAlias):
+class ListInputAlias(GenericInputAlias):
     """ A list input alias.
 
     Args:

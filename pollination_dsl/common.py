@@ -3,7 +3,6 @@ from typing import NamedTuple, Dict, List
 from collections import namedtuple
 import importlib_metadata
 import re
-import pkg_resources
 import warnings
 import subprocess
 import sys
@@ -86,60 +85,49 @@ def get_requirement_version(package_name, dependency_name):
     package_name = name_to_pollination(package_name)
     dependency_name = dependency_name.replace('_', '-')
     requirements = {}
-    try:
-        req = pkg_resources.get_distribution(package_name).get_metadata('requires.txt')
-        # remove extras if any
-        req = '\n'.join(r for r in req.split() if not r.strip().startswith('['))
-    except FileNotFoundError:
-        # try to get it from meta data
-        package_data = importlib_metadata.metadata(package_name)
-        req_dists: List[str] = package_data.get_all('Requires-Dist') or []
+    package_data = importlib_metadata.metadata(package_name)
+    req_dists: List[str] = package_data.get_all('Requires-Dist') or []
+    for package in req_dists:
         version = -1
-        for package in req_dists:
-            try:
-                if '(' in package:
-                    name, version = package.split(' (')
-                else:
-                    name, version = package.strip().split()
-            except ValueError as e:
-                # Python 3.12
-                if 'not enough values to unpack' in str(e):
-                    cleaned_package = package.strip()
-                    if '==' in cleaned_package:
-                        name, _, version = cleaned_package.partition('==')
-                    elif '>=' in cleaned_package:
-                        name, _, version = cleaned_package.partition('>=')
-                    elif '<=' in cleaned_package:
-                        name, _, version = cleaned_package.partition('<=')
-                    elif '=' in cleaned_package:
-                        name, _, version = cleaned_package.partition('=')
-                    elif '>' in cleaned_package:
-                        name, _, version = cleaned_package.partition('>')
-                    elif '<' in cleaned_package:
-                        name, _, version = cleaned_package.partition('<')
-                    else:
-                        print(
-                            f'Failed to parse the dependency version for {dependency_name} '
-                            f'from {package}. The version will not be set:\n{str(e)}'
-                        )
-                        requirements[dependency_name] = ''
+        try:
+            if '(' in package:
+                name, version = package.split(' (')
+            else:
+                name, version = package.strip().split()
+        except ValueError as e:
+            # Python 3.12+
+            if 'not enough values to unpack' in str(e):
+                cleaned_package = package.strip()
+                if '==' in cleaned_package:
+                    name, _, version = cleaned_package.partition('==')
+                elif '>=' in cleaned_package:
+                    name, _, version = cleaned_package.partition('>=')
+                elif '<=' in cleaned_package:
+                    name, _, version = cleaned_package.partition('<=')
+                elif '=' in cleaned_package:
+                    name, _, version = cleaned_package.partition('=')
+                elif '>' in cleaned_package:
+                    name, _, version = cleaned_package.partition('>')
+                elif '<' in cleaned_package:
+                    name, _, version = cleaned_package.partition('<')
                 else:
                     print(
                         f'Failed to parse the dependency version for {dependency_name} '
                         f'from {package}. The version will not be set:\n{str(e)}'
                     )
                     requirements[dependency_name] = ''
+            else:
+                print(
+                    f'Failed to parse the dependency version for {dependency_name} '
+                    f'from {package}. The version will not be set:\n{str(e)}'
+                )
+                requirements[dependency_name] = ''
 
-            if version != -1:
-                version = \
-                    version.replace('=', '').replace('>', '').replace('<', '') \
-                    .replace(')', '').strip()
-                requirements[name] = version
-    else:
-        for package in pkg_resources.parse_requirements(req):
+        if version != -1:
             version = \
-                str(package.specifier).replace('=', '').replace('>', '').replace('<', '')
-            requirements[package.project_name] = version
+                version.replace('=', '').replace('>', '').replace('<', '') \
+                .replace(')', '').strip()
+            requirements[name] = version
 
     # catch the case of using [] in name e.g. honeybee-display[full]
     requirements = {
